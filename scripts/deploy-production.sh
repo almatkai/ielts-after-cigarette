@@ -14,6 +14,11 @@ trap cleanup EXIT
 
 chmod 600 production.env
 compose=(docker compose --env-file production.env -f docker-compose.production.yml)
+# Host-local profile (loopback ports, memory limits). CI never uploads it,
+# so it survives every deploy.
+if [[ -f docker-compose.host.yml ]]; then
+	compose+=(-f docker-compose.host.yml)
+fi
 
 "${compose[@]}" pull
 "${compose[@]}" up -d --remove-orphans
